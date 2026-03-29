@@ -125,9 +125,14 @@ class F1SyncService
     data = F1ApiClient.races(year)
     races = data.dig("MRData", "RaceTable", "Races") || []
 
+    api_external_ids = races.map { |r| "#{year}_#{r['round']}" }
+
+    season.races.where.not(external_id: api_external_ids).update_all(cancelled: true)
+
     races.each do |race_data|
       race = Race.find_or_initialize_by(external_id: "#{year}_#{race_data['round']}")
       race.season = season
+      race.cancelled = false
       race.name = race_data["raceName"]
       race.round = race_data["round"].to_i
       race.circuit_name = race_data.dig("Circuit", "circuitName")

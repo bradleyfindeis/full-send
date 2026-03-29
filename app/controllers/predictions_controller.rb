@@ -1,5 +1,6 @@
 class PredictionsController < ApplicationController
   before_action :set_race
+  before_action :ensure_race_not_cancelled
   before_action :set_drivers
 
   def new
@@ -36,6 +37,12 @@ class PredictionsController < ApplicationController
 
   def set_race
     @race = Race.find(params[:race_id])
+  end
+
+  def ensure_race_not_cancelled
+    if @race.cancelled?
+      redirect_to races_path, alert: "This race has been cancelled."
+    end
   end
 
   def set_drivers

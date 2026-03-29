@@ -5,6 +5,9 @@ module Admin
       when "all"
         SyncF1DataJob.perform_later(params[:year]&.to_i || Time.current.year)
         redirect_to admin_root_path, notice: "Full sync started for #{params[:year] || Time.current.year}"
+      when "races"
+        SyncRacesJob.perform_later(params[:year]&.to_i || Time.current.year)
+        redirect_to admin_root_path, notice: "Race calendar sync started for #{params[:year] || Time.current.year}"
       when "results"
         if params[:round].present?
           SyncRaceResultsJob.perform_later(params[:year].to_i, params[:round].to_i)

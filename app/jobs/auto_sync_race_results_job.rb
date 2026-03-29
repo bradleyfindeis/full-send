@@ -19,6 +19,7 @@ class AutoSyncRaceResultsJob < ApplicationJob
   def races_needing_sync
     Race.joins(:season)
         .where(seasons: { year: Time.current.year })
+        .where(cancelled: false)
         .where("race_date <= ?", Time.current)
         .where("race_date >= ?", 10.hours.ago)
         .where(results_finalized: false)

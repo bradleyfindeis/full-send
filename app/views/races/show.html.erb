@@ -12,11 +12,13 @@
         <div>
           <div class="flex items-center gap-3 mb-2">
             <span class="px-3 py-1 bg-theme-20 text-theme-light text-sm font-medium rounded-full">Round <%= @race.round %></span>
-            <% if @race.has_sprint? %>
+            <% if @race.cancelled? %>
+              <span class="px-3 py-1 bg-red-600/20 text-red-400 text-sm font-medium rounded-full">Cancelled</span>
+            <% elsif @race.has_sprint? %>
               <span class="px-3 py-1 bg-purple-600/20 text-purple-400 text-sm font-medium rounded-full">Sprint Weekend</span>
             <% end %>
           </div>
-          <h1 class="text-3xl font-bold text-white"><%= @race.name %></h1>
+          <h1 class="text-3xl font-bold text-white <%= @race.cancelled? ? 'line-through' : '' %>"><%= @race.name %></h1>
           <p class="text-neutral-400 mt-1">
             <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -26,7 +28,9 @@
           </p>
         </div>
 
-        <% unless @race.race_locked? %>
+        <% if @race.cancelled? %>
+          <span class="px-6 py-3 bg-neutral-700 text-neutral-400 font-semibold rounded-lg">Race Cancelled</span>
+        <% elsif !@race.race_locked? %>
           <%= link_to "Make Predictions", new_race_prediction_path(@race), class: "px-6 py-3 btn-primary font-semibold rounded-lg transition-colors" %>
         <% end %>
       </div>

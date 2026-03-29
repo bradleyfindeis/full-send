@@ -10,16 +10,16 @@
         <% status = race.status %>
         <% user_predictions_count = @user_predictions_by_race[race.id] || 0 %>
         <% max_predictions = race.has_sprint? ? 10 : 7 %>
-        <% can_predict = !race.race_locked? %>
+        <% can_predict = !race.race_locked? && !race.cancelled? %>
         
-        <%= link_to (can_predict ? new_race_prediction_path(race) : race_path(race)), class: "block bg-neutral-900 border border-neutral-800 rounded-xl p-4 sm:p-6 hover:border-neutral-700 hover:bg-neutral-900/80 transition-colors cursor-pointer" do %>
+        <%= link_to (can_predict ? new_race_prediction_path(race) : race_path(race)), class: "block bg-neutral-900 border border-neutral-800 rounded-xl p-4 sm:p-6 hover:border-neutral-700 hover:bg-neutral-900/80 transition-colors cursor-pointer #{race.cancelled? ? 'opacity-60' : ''}" do %>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div class="w-12 h-12 flex items-center justify-center rounded-lg <%= status == :completed ? 'bg-green-600/20 text-green-400' : status == :in_progress ? 'bg-yellow-600/20 text-yellow-400' : 'bg-neutral-800 text-neutral-400' %>">
+              <div class="w-12 h-12 flex items-center justify-center rounded-lg <%= status == :cancelled ? 'bg-red-600/20 text-red-400' : status == :completed ? 'bg-green-600/20 text-green-400' : status == :in_progress ? 'bg-yellow-600/20 text-yellow-400' : 'bg-neutral-800 text-neutral-400' %>">
                 <span class="text-lg font-bold"><%= race.round %></span>
               </div>
               <div>
-                <h3 class="text-lg font-semibold text-white"><%= race.name %></h3>
+                <h3 class="text-lg font-semibold text-white <%= race.cancelled? ? 'line-through' : '' %>"><%= race.name %></h3>
                 <p class="text-neutral-400 text-sm">
                   <%= race.circuit_name %>, <%= race.circuit_country %>
                 </p>
@@ -30,7 +30,9 @@
                     </svg>
                     <%= local_time(race.race_date, format: :date_only) || "TBD" %>
                   </span>
-                  <% if race.has_sprint? %>
+                  <% if race.cancelled? %>
+                    <span class="px-2 py-0.5 bg-red-600/20 text-red-400 text-xs rounded-full">Cancelled</span>
+                  <% elsif race.has_sprint? %>
                     <span class="px-2 py-0.5 bg-purple-600/20 text-purple-400 text-xs rounded-full">Sprint Weekend</span>
                   <% end %>
                 </div>
@@ -38,7 +40,11 @@
             </div>
 
             <div class="flex items-center gap-3">
-              <% if user_predictions_count > 0 %>
+              <% if race.cancelled? %>
+                <span class="px-4 py-2 bg-neutral-700 text-neutral-400 text-sm font-medium rounded-lg">
+                  Cancelled
+                </span>
+              <% elsif user_predictions_count > 0 %>
                 <% if user_predictions_count >= max_predictions %>
                   <span class="flex items-center gap-1 px-2 py-1 bg-green-600/20 text-green-400 text-sm rounded-lg">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -63,18 +69,20 @@
                 </span>
               <% end %>
 
-              <% if can_predict %>
-                <span class="px-4 py-2 bg-theme text-sm font-medium rounded-lg" style="color: var(--theme-text)">
-                  Predict
-                </span>
-              <% elsif status == :completed %>
-                <span class="px-4 py-2 bg-neutral-700 text-white text-sm font-medium rounded-lg">
-                  Results
-                </span>
-              <% else %>
-                <span class="px-4 py-2 bg-neutral-700 text-white text-sm font-medium rounded-lg">
-                  View
-                </span>
+              <% unless race.cancelled? %>
+                <% if can_predict %>
+                  <span class="px-4 py-2 bg-theme text-sm font-medium rounded-lg" style="color: var(--theme-text)">
+                    Predict
+                  </span>
+                <% elsif status == :completed %>
+                  <span class="px-4 py-2 bg-neutral-700 text-white text-sm font-medium rounded-lg">
+                    Results
+                  </span>
+                <% else %>
+                  <span class="px-4 py-2 bg-neutral-700 text-white text-sm font-medium rounded-lg">
+                    View
+                  </span>
+                <% end %>
               <% end %>
             </div>
           </div>

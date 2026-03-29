@@ -10,6 +10,7 @@ class Race < ApplicationRecord
   scope :upcoming, -> { where("race_date > ?", Time.current).order(:race_date) }
   scope :past, -> { where("race_date <= ?", Time.current).order(race_date: :desc) }
   scope :ordered, -> { order(:round) }
+  scope :active, -> { where(cancelled: false) }
 
   SESSION_TYPES = %w[qualifying race sprint].freeze
 
